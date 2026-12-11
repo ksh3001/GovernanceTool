@@ -5,7 +5,8 @@ import streamlit as st
 
 from core.findings import STATUS_LABELS, FindingsFile
 from core.ingest import IngestResult
-from core.review import ReviewFile, current_decisions, final_status, record_decision, review_path, stale_count
+from core.review import (ACTIONABLE, ACTIONS, ReviewFile, current_actions, current_decisions, final_status,
+                         record_action, record_decision, review_path, stale_count)
 from core.store import Store
 from ui import citation
 from ui import components as ui
@@ -16,9 +17,11 @@ FILTERS = ["All", "Needs review", "Gaps (not met / insufficient)", "Overridden"]
 
 
 def render(store: Store, app_id: str, framework: str, findings: FindingsFile, review: ReviewFile | None,
-           ingested: IngestResult) -> None:
+           ingested: IngestResult, controls=None) -> None:
+    steps = {c.id: c.remediation for c in controls or []}
     review = review or ReviewFile(app_id=app_id, framework=framework)
     decisions = current_decisions(review, findings)
+    actions = current_actions(review, findings)
     files = ingested.by_key()
     user = st.session_state.user
 
@@ -82,6 +85,9 @@ def render(store: Store, app_id: str, framework: str, findings: FindingsFile, re
                     st.caption("Out of scope, so no review decision is needed. Change the scope in step 1 to assess it.")
                 else:
                     _decision_form(store, review, f, findings, user, framework, app_id, d is not None)
+                    if final in ACTIONABLE:
+                        _solution(store, review, f, findings, user, framework, app_id, steps.get(f.control_id, []),
+                                  actions.get(f.control_id))
 
 
 def _decision_form(store, review, finding, findings, user, framework, app_id, has_decision) -> None:
@@ -101,6 +107,34 @@ def _decision_form(store, review, finding, findings, user, framework, app_id, ha
             record_decision(review, finding, decision="overridden" if overriding else "confirmed",
                             final_status=new_status if overriding else None, note=note, reviewer=user,
                             run=findings.finished_at)
+        except ValueError as exc:
+            st.error(str(exc))
+            return
+        store.save(app_id, review_path(framework), review)
+        st.session_state.focus_control = finding.control_id
+        st.rerun()
+
+
+def _solution(store, review, finding, findings, user, framework, app_id, steps, action) -> None:
+    """Proposed solution for a gap. A person must accept, defer or reject it; it is never applied automatically."""
+    st.markdown("**Proposed solution**")
+    if steps:
+        st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(steps, 1)))
+        st.caption("General guidance from the control pack, not specific to this code. A draft until the compliance "
+                   "expert reviews it.")
+    if action:
+        st.caption(f"{ACTIONS[action.action]} by {action.reviewer} · {action.at}"
+                   + (f" · owner {action.owner}" if action.owner else "") + (f" · “{action.note}”" if action.note else ""))
+    with st.form(f"action_{framework}_{finding.control_id}"):
+        choice = st.radio("Your decision on this solution", list(ACTIONS), format_func=ACTIONS.get, horizontal=True,
+                          key=f"actsel_{framework}_{finding.control_id}")
+        owner = st.text_input("Owner (who will fix it, required to accept)", key=f"owner_{framework}_{finding.control_id}")
+        note = st.text_area("Note (required to defer or reject)", key=f"actnote_{framework}_{finding.control_id}")
+        go = st.form_submit_button("Update solution decision" if action else "Save solution decision",
+                                   key=f"actsave_{framework}_{finding.control_id}")
+    if go:
+        try:
+            record_action(review, finding, action=choice, owner=owner, note=note, reviewer=user, run=findings.finished_at)
         except ValueError as exc:
             st.error(str(exc))
             return

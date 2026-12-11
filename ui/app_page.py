@@ -5,6 +5,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from core.articles import load_article_map
 from core.agreement import compute_agreement
 from core.answer_key import load_answer_key
 from core.config import Settings
@@ -151,11 +152,12 @@ def render(store: Store, settings: Settings, app_id: str) -> None:
         agreement = (compute_agreement(findings, answer_key, tier.tier if tier else "")
                      if answer_key and answer_key.framework == fw else None)
         if section == "Review":
-            review_view.render(store, app_id, fw, findings, review, ingested)
+            review_view.render(store, app_id, fw, findings, review, ingested, controls)
         else:
             partial = build_run_plan(ingested, controls, applic).coverage == "partial"
             if section == "Dashboard":
                 dashboard.render(fw, tier, findings, review, partial, agreement, controls)
             else:
-                report_view.render(app, packs[fw], tier, findings, review, agreement, partial, controls,
-                                   scoped_rules(pack_controls, proposed, scope), scope)
+                report_view.render(store, app, packs[fw], tier, findings, review, agreement, partial, controls,
+                                   scoped_rules(pack_controls, proposed, scope), scope,
+                                   load_article_map(pack_dir))

@@ -104,3 +104,12 @@ agreement score appears in part 3.
 
 - [ ] Rehearsal 1: date ______ time taken ______ problems ______
 - [ ] Rehearsal 2: date ______ time taken ______ problems ______
+
+
+## Human in the loop (show this in the review and report steps)
+
+1. In **Review**, open *Article 10*. Confirm or override the finding. Then, under **Proposed solution**, accept it
+   with an owner (for example *Data science lead*). Defer or reject needs a note.
+2. In **Report**, point at the DRAFT banner and the list of items still needing a person. When every finding and
+   solution has a decision, **Approve report**. The report then shows the approver and date.
+3. Scroll to **Every rule at a glance** (satisfied or not, per rule) and the **Appendix** (all 113 articles).

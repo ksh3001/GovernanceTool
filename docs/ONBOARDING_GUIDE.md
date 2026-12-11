@@ -76,9 +76,16 @@ Click **Finalise scope**. Only then can the assessment run.
 | Step | What you do |
 |---|---|
 | 2 · Run assessment | Check the file and token summary, then **Start assessment**. |
-| 3 · Review findings | Open each finding, read the cited evidence, then **Confirm** or **Override** (a note is required). |
+| 3 · Review findings | Open each finding, read the cited evidence, then **Confirm** or **Override** (a note is required). For every gap (not met, partial, insufficient evidence) read the **proposed solution** and **Accept** (name an owner), **Defer** or **Reject** it (a note is required). Nothing is applied automatically. |
 | 4 · Dashboard | See the headline, score, gaps and proposed fixes. |
-| 5 · Report | Download the HTML report. Print it to PDF to share. |
+| 5 · Report | A named person **approves the report**. This is blocked until every finding and every proposed solution has a decision. Until then the report is marked DRAFT. Download the HTML report and print it to PDF to share. |
+
+## What the report shows
+
+- **Every rule at a glance:** all 21 rules, each marked *Satisfied*, *Partially satisfied*, *Not satisfied*, *Not satisfied: no evidence found* or *Not applicable* (with the reason), plus who reviewed it.
+- **Proposed solutions:** for each unsatisfied or partial rule, the steps to fix it and the person's decision (accepted, deferred or rejected).
+- **Appendix, all 113 articles:** the Act has 113 articles and the pack has 21 rules. The appendix lists every article and says how it is handled: assessed against the code, decided from the questionnaire, needs organisational evidence, or places no obligation on the application (duties of authorities, definitions, final provisions). This mapping is a draft until a compliance expert confirms it.
+- **Approval:** the approver's name and date, or a DRAFT banner. Any decision made after approval voids it.
 
 **What leadership should notice on the sample:** the assistant's data sheet says postcode is excluded from the
 credit model, but `features.py` uses `postcode_risk`. The tool is expected to catch that contradiction under Article 10 (data governance).

@@ -40,7 +40,7 @@ def render(fs, review=None, with_key=True):
 
 def test_report_contains_the_key_sections():
     html = render(findings())
-    for text in ("High risk", "Annex III point 4(a)", "Compliance score", "Top gaps", "Article 14",
+    for text in ("High risk", "Annex III point 4(a)", "Compliance score", "proposed solutions", "Every rule at a glance", "Article 14",
                  "Document claim not backed by the code", "Agreement with the expert answer key", "Draft control pack",
                  "Draft answer key", "not an official EU rating", "not legal advice"):
         assert text in html, text

@@ -1,0 +1,612 @@
+framework: eu_ai_act
+source: Regulation (EU) 2024/1689
+source_url: https://www.regulation-ai.eu/en/articles/
+status: draft
+note: Treatment of each article is a draft until a compliance expert confirms it.
+articles:
+- number: 1
+  title: Subject matter
+  chapter: I · General provisions
+  treatment: reference
+  note: Sets out the Regulation's purpose. No obligation to assess.
+- number: 2
+  title: Scope
+  chapter: I · General provisions
+  treatment: questionnaire
+  note: 'Decided from the questionnaire: is it placed on the market or used in the EU, and in what role.'
+- number: 3
+  title: Definitions
+  chapter: I · General provisions
+  treatment: reference
+  note: Definitions used by the other articles. No obligation to assess.
+- number: 4
+  title: AI literacy
+  chapter: I · General provisions
+  treatment: assessed
+  controls:
+  - eu-art-4
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 5
+  title: Prohibited AI practices
+  chapter: II · Prohibited AI practices
+  treatment: questionnaire
+  note: Screened by the questionnaire's prohibited-practices checklist. Any tick makes the application prohibited.
+- number: 6
+  title: Classification rules for high-risk AI systems
+  chapter: III · High-risk AI systems
+  treatment: questionnaire
+  note: 'Decided by code: the risk-tier rules apply Article 6 and Annex III to the questionnaire answers.'
+- number: 7
+  title: Amendments to Annex III
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 8
+  title: Compliance with the requirements
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: 'Umbrella duty: it is met by meeting Articles 9 to 15, which are assessed.'
+- number: 9
+  title: Risk management system
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-9
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 10
+  title: Data and data governance
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-10
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 11
+  title: Technical documentation
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-11
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 12
+  title: Record-keeping
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-12
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 13
+  title: Transparency and provision of information to deployers
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-13
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 14
+  title: Human oversight
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-14
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 15
+  title: Accuracy, robustness and cybersecurity
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-15
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 16
+  title: Obligations of providers of high-risk AI systems
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Umbrella list of provider duties. The individual duties are assessed as separate rules or need organisational evidence.
+- number: 17
+  title: Quality management system
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-17
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 18
+  title: Documentation keeping
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Needs organisational evidence (document retention policy), which a code review cannot see. Candidate rule.
+- number: 19
+  title: Automatically generated logs
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Log retention by providers. Related logging in code is covered by the Article 12 rule; retention periods need organisational evidence. Candidate rule.
+- number: 20
+  title: Corrective actions and duty of information
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Process duty (corrective actions and informing authorities). Needs organisational evidence. Candidate rule.
+- number: 21
+  title: Cooperation with competent authorities
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Process duty (cooperating with authorities on request). Needs organisational evidence.
+- number: 22
+  title: Authorised representatives of providers of high-risk AI systems
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Applies only to providers outside the EU. Needs organisational evidence.
+- number: 23
+  title: Obligations of importers
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Applies to importers, a different role from the roles the questionnaire covers.
+- number: 24
+  title: Obligations of distributors
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Applies to distributors, a different role from the roles the questionnaire covers.
+- number: 25
+  title: Responsibilities along the AI value chain
+  chapter: III · High-risk AI systems
+  treatment: organisational
+  note: Value-chain duties (when a distributor or deployer becomes the provider). Needs contract and organisational evidence.
+- number: 26
+  title: Obligations of deployers of high-risk AI systems
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-26
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 27
+  title: Fundamental rights impact assessment for high-risk AI systems
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-27
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 28
+  title: Notifying authorities
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 29
+  title: Application of a conformity assessment body for notification
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 30
+  title: Notification procedure
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 31
+  title: Requirements relating to notified bodies
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 32
+  title: Presumption of conformity with requirements relating to notified bodies
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 33
+  title: Subsidiaries of notified bodies and subcontracting
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 34
+  title: Operational obligations of notified bodies
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 35
+  title: Identification numbers and lists of notified bodies
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 36
+  title: Changes to notifications
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 37
+  title: Challenge to the competence of notified bodies
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 38
+  title: Coordination of notified bodies
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 39
+  title: Conformity assessment bodies of third countries
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 40
+  title: Harmonised standards and standardisation deliverables
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 41
+  title: Common specifications
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 42
+  title: Presumption of conformity with certain requirements
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 43
+  title: Conformity assessment
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls: &id001
+  - eu-art-43
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 44
+  title: Certificates
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 45
+  title: Information obligations of notified bodies
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 46
+  title: Derogation from conformity assessment procedure
+  chapter: III · High-risk AI systems
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 47
+  title: EU declaration of conformity
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls: *id001
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 48
+  title: CE marking
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls: *id001
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 49
+  title: Registration
+  chapter: III · High-risk AI systems
+  treatment: assessed
+  controls:
+  - eu-art-49
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 50
+  title: Transparency obligations for providers and deployers of certain AI systems
+  chapter: IV · Transparency obligations
+  treatment: assessed
+  controls:
+  - eu-art-50-1
+  - eu-art-50-2
+  - eu-art-50-3
+  - eu-art-50-4
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 51
+  title: Classification of general-purpose AI models as general-purpose AI models with systemic risk
+  chapter: V · General-purpose AI models
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 52
+  title: Procedure
+  chapter: V · General-purpose AI models
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 53
+  title: Obligations for providers of general-purpose AI models
+  chapter: V · General-purpose AI models
+  treatment: assessed
+  controls:
+  - eu-art-53
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 54
+  title: Authorised representatives of providers of general-purpose AI models
+  chapter: V · General-purpose AI models
+  treatment: organisational
+  note: Applies only to general-purpose model providers outside the EU. Needs organisational evidence.
+- number: 55
+  title: Obligations of providers of general-purpose AI models with systemic risk
+  chapter: V · General-purpose AI models
+  treatment: assessed
+  controls:
+  - eu-art-55
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 56
+  title: Codes of practice
+  chapter: V · General-purpose AI models
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 57
+  title: AI regulatory sandboxes
+  chapter: VI · Measures in support of innovation
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 58
+  title: Detailed arrangements for, and functioning of, AI regulatory sandboxes
+  chapter: VI · Measures in support of innovation
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 59
+  title: Further processing of personal data for developing certain AI systems in the public interest in the AI regulatory sandbox
+  chapter: VI · Measures in support of innovation
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 60
+  title: Testing of high-risk AI systems in real world conditions outside AI regulatory sandboxes
+  chapter: VI · Measures in support of innovation
+  treatment: organisational
+  note: Only relevant if testing in real-world conditions is planned. Needs organisational evidence.
+- number: 61
+  title: Informed consent to participate in testing in real world conditions outside AI regulatory sandboxes
+  chapter: VI · Measures in support of innovation
+  treatment: organisational
+  note: Only relevant if testing in real-world conditions is planned. Needs organisational evidence.
+- number: 62
+  title: Measures for providers and deployers, in particular SMEs, including start-ups
+  chapter: VI · Measures in support of innovation
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 63
+  title: Derogations for specific operators
+  chapter: VI · Measures in support of innovation
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 64
+  title: AI Office
+  chapter: VII · Governance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 65
+  title: Establishment and structure of the European Artificial Intelligence Board
+  chapter: VII · Governance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 66
+  title: Tasks of the Board
+  chapter: VII · Governance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 67
+  title: Advisory forum
+  chapter: VII · Governance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 68
+  title: Scientific panel of independent experts
+  chapter: VII · Governance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 69
+  title: Access to the pool of experts by the Member States
+  chapter: VII · Governance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 70
+  title: Designation of national competent authorities and single points of contact
+  chapter: VII · Governance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 71
+  title: EU database for high-risk AI systems listed in Annex III
+  chapter: VIII · EU database
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 72
+  title: Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: assessed
+  controls:
+  - eu-art-72
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 73
+  title: Reporting of serious incidents
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: assessed
+  controls:
+  - eu-art-73
+  note: Assessed against the code and documents by the rule(s) listed.
+- number: 74
+  title: Market surveillance and control of AI systems in the Union market
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 75
+  title: Market surveillance and control of AI systems and mutual assistance
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 76
+  title: Supervision of testing in real world conditions by market surveillance authorities
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 77
+  title: Powers of authorities protecting fundamental rights and cooperation with market surveillance authorities
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 78
+  title: Confidentiality
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 79
+  title: Procedure at national level for dealing with AI systems presenting a risk
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 80
+  title: Procedure for dealing with AI systems classified by the provider as non-high-risk in application of Annex III
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 81
+  title: Union safeguard procedure
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 82
+  title: Compliant AI systems which present a risk
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 83
+  title: Formal non-compliance
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 84
+  title: Union AI testing support structures
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 85
+  title: Right to lodge a complaint with a market surveillance authority
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 86
+  title: Right to explanation of individual decision-making
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: organisational
+  note: Affected people's right to an explanation of decisions. A deployer process duty that code review cannot confirm. Candidate rule.
+- number: 87
+  title: Reporting of infringements and protection of reporting persons
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 88
+  title: Enforcement of the obligations of providers of general-purpose AI models
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 89
+  title: Monitoring actions
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 90
+  title: Alerts of systemic risks by the scientific panel
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 91
+  title: Power to request documentation and information
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 92
+  title: Power to conduct evaluations
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 93
+  title: Power to request measures
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 94
+  title: Procedural rights of economic operators of the general-purpose AI model
+  chapter: IX · Post-market monitoring and market surveillance
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 95
+  title: Codes of conduct for voluntary application of specific requirements
+  chapter: X · Codes of conduct and guidelines
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 96
+  title: Guidelines from the Commission on the implementation of this Regulation
+  chapter: X · Codes of conduct and guidelines
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 97
+  title: Exercise of the delegation
+  chapter: XI · Delegation and committee procedure
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 98
+  title: Committee procedure
+  chapter: XI · Delegation and committee procedure
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 99
+  title: Penalties
+  chapter: XII · Penalties
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 100
+  title: Administrative fines on Union institutions, bodies, offices and agencies
+  chapter: XII · Penalties
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 101
+  title: Fines for providers of general-purpose AI models
+  chapter: XII · Penalties
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 102
+  title: Amendment to Regulation (EC) No 300/2008
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 103
+  title: Amendment to Regulation (EU) No 167/2013
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 104
+  title: Amendment to Regulation (EU) No 168/2013
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 105
+  title: Amendment to Directive 2014/90/EU
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 106
+  title: Amendment to Directive (EU) 2016/797
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 107
+  title: Amendment to Regulation (EU) 2018/858
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 108
+  title: Amendments to Regulation (EU) 2018/1139
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 109
+  title: Amendment to Regulation (EU) 2019/2144
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 110
+  title: Amendment to Directive (EU) 2020/1828
+  chapter: XIII · Final provisions
+  treatment: authority
+  note: Sets duties for authorities, the Commission, Member States or notified bodies, or amends other laws. It places no obligation on the application being assessed.
+- number: 111
+  title: AI systems already placed on the market or put into service and general-purpose AI models already placed on the market
+  chapter: XIII · Final provisions
+  treatment: organisational
+  note: Transitional rule for systems and models already on the market. Depends on dates, not code.
+- number: 112
+  title: Evaluation and review
+  chapter: XIII · Final provisions
+  treatment: reference
+  note: Review of the Regulation by the Commission. No obligation for operators.
+- number: 113
+  title: Entry into force and application
+  chapter: XIII · Final provisions
+  treatment: reference
+  note: Entry into force and application dates. No obligation to assess.

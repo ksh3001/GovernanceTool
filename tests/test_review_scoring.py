@@ -139,3 +139,67 @@ def test_report_lists_proposed_solution_for_gaps():
     html = build_report_html(app=app, pack=pack, tier=None, findings=fs, review=None, agreement=None,
                              coverage_partial=False, controls=controls)
     assert "Proposed solution" in html and controls[5].remediation[0].split(",")[0][:30] in html
+
+
+# ---- remediation decisions and sign-off (human in the loop) ----
+
+def _gap_setup():
+    from core.findings import Finding, FindingsFile
+    from core.review import ReviewFile
+    fs = FindingsFile(app_id="a", framework="x", finished_at="run1", findings=[
+        Finding(control_id="c1", article="Article 9", title="Risk", status="not_met", rationale="no process"),
+        Finding(control_id="c2", article="Article 12", title="Logs", status="met"),
+        Finding(control_id="c3", article="Article 49", title="Registration", status="not_applicable")])
+    return fs, ReviewFile(app_id="a", framework="x")
+
+
+def test_signoff_blocked_until_findings_and_solutions_are_decided():
+    from core.review import record_action, record_decision, sign_off, signoff_blockers
+    import pytest
+    fs, rv = _gap_setup()
+    assert len(signoff_blockers(fs, rv)) == 3  # two unreviewed findings plus the gap's solution
+    with pytest.raises(ValueError, match="Not ready"):
+        sign_off(rv, fs, signer="Kiran")
+    by = fs.by_control()
+    record_decision(rv, by["c1"], decision="confirmed", final_status=None, note="", reviewer="Kiran", run="run1")
+    record_decision(rv, by["c2"], decision="confirmed", final_status=None, note="", reviewer="Kiran", run="run1")
+    assert signoff_blockers(fs, rv) == ["Article 9: no decision on the proposed solution"]
+    record_action(rv, by["c1"], action="accepted", owner="Platform team", note="", reviewer="Kiran", run="run1")
+    assert signoff_blockers(fs, rv) == []
+    assert sign_off(rv, fs, signer="Priya").signed_by == "Priya"
+
+
+def test_action_rules_and_signoff_voided_by_later_change():
+    from core.review import current_signoff, record_action, record_decision, sign_off
+    import pytest
+    fs, rv = _gap_setup()
+    by = fs.by_control()
+    with pytest.raises(ValueError, match="owner|Name"):
+        record_action(rv, by["c1"], action="accepted", owner="", note="", reviewer="K", run="run1")
+    with pytest.raises(ValueError, match="note"):
+        record_action(rv, by["c1"], action="rejected", owner="", note="", reviewer="K", run="run1")
+    for c in ("c1", "c2"):
+        record_decision(rv, by[c], decision="confirmed", final_status=None, note="", reviewer="K", run="run1")
+    record_action(rv, by["c1"], action="deferred", owner="", note="Next quarter", reviewer="K", run="run1")
+    sign_off(rv, fs, signer="P")
+    assert current_signoff(rv, fs)
+    rv.signoff.at = "2000-01-01T00:00:00+00:00"  # a decision made after the sign-off voids it
+    assert current_signoff(rv, fs) is None
+
+
+def test_report_lists_every_article_and_marks_draft_until_signed_off():
+    from core.models import AppRecord, PackInfo
+    from core.report import build_report_html
+    from core.review import record_action, record_decision, sign_off
+    fs, rv = _gap_setup()
+    app = AppRecord(app_id="a", name="A", repo_path="/x")
+    pack = PackInfo(id="x", name="X", description="", version="1", status="reviewed", source="s", available=True)
+    html = build_report_html(app=app, pack=pack, tier=None, findings=fs, review=rv, agreement=None, coverage_partial=False)
+    assert "DRAFT" in html and "Article 49" in html and "Not applicable" in html and "Awaiting review" in html
+    by = fs.by_control()
+    for c in ("c1", "c2"):
+        record_decision(rv, by[c], decision="confirmed", final_status=None, note="", reviewer="K", run="run1")
+    record_action(rv, by["c1"], action="accepted", owner="Team", note="", reviewer="K", run="run1")
+    sign_off(rv, fs, signer="Priya")
+    html = build_report_html(app=app, pack=pack, tier=None, findings=fs, review=rv, agreement=None, coverage_partial=False)
+    assert "Approved" in html and "Priya" in html and "DRAFT" not in html

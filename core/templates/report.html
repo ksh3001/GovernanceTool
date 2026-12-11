@@ -18,6 +18,7 @@
   .banner { border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: .9rem; }
   .warn { background:#FEF3C7; color:#92400E; }
   .bad { background:#FEE2E2; color:#991B1B; }
+  .ok { background:#DCFCE7; color:#166534; }
   .info { background:#EEF2FF; color:#3730A3; }
   .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin: 12px 0; }
   .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
@@ -60,6 +61,12 @@
     · assessed {{ findings.finished_at }} · model mode: {{ findings.llm_mode }}</div>
   <div class="print-hint">To save as PDF, use your browser's Print command and choose "Save as PDF".</div>
 
+  {% if signoff %}
+  <div class="banner ok"><strong>Approved.</strong> Signed off by {{ signoff.signed_by }} on {{ signoff.at }}.{% if signoff.note %} “{{ signoff.note }}”{% endif %}</div>
+  {% else %}
+  <div class="banner warn"><strong>DRAFT: not yet approved by a person.</strong> {{ blockers|length }} item{{ "" if blockers|length == 1 else "s" }} still need a human decision before this report can be signed off.
+    Findings and proposed solutions below are suggestions from the tool until a reviewer confirms them.</div>
+  {% endif %}
   {% if findings.llm_mode == "fake" %}
   <div class="banner bad"><strong>Placeholder results.</strong> This report was produced with the placeholder (fake) model. The findings are not real.</div>
   {% endif %}
@@ -105,6 +112,18 @@
     {% endfor %}
   </div>
 
+  <h2>Every rule at a glance</h2>
+  <p class="muted">All {{ matrix|length }} rules of the {{ pack.name }} pack are listed, whether or not they apply to this application.{% if all_articles %} They cover {{ article_counts.assessed }} of the Act's {{ all_articles|length }} articles. The appendix accounts for every article.{% endif %}</p>
+  <table>
+    <tr><th>Article</th><th>Result</th><th>Why</th><th>Human review</th></tr>
+    {% for r in matrix %}
+    <tr><td><strong>{{ r.article }}</strong><br>{{ r.title }}</td>
+      <td><span class="tag s-{{ r.status }}">{{ r.result }}</span></td>
+      <td>{{ r.why }}</td>
+      <td{% if r.pending %} style="color:#92400E;font-weight:600"{% endif %}>{{ r.human }}{% if r.action %}<div class="note">Solution: {{ r.action }}{% if r.action_note %} · “{{ r.action_note }}”{% endif %}</div>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+
   {% if scope_summary %}
   <h2>Assessment scope</h2>
   <p><strong>{{ scope_summary.in_scope }} rules were assessed.</strong>
@@ -131,16 +150,19 @@
   </details>
   {% endif %}
 
-  {% if summary.gaps %}
-  <h2>Top gaps</h2>
+  {% if summary.fixes %}
+  <h2>Not satisfied or partial: proposed solutions</h2>
   <table>
-    <tr><th>Control</th><th>Status</th><th>Why</th><th>Proposed solution</th></tr>
-    {% for g in summary.gaps %}
+    <tr><th>Article</th><th>Status</th><th>Why</th><th>Proposed solution</th><th>Human decision</th></tr>
+    {% for g in summary.fixes %}
+    {% set a = actions.get(g.control_id) %}
     <tr><td><strong>{{ g.article }}</strong><br>{{ g.title }}</td><td><span class="tag s-{{ g.status }}">{{ labels[g.status] }}</span></td><td>{{ g.rationale }}</td>
-      <td>{% if g.remediation %}<ol style="margin:0;padding-left:18px">{% for step in g.remediation %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}</td></tr>
+      <td>{% if g.remediation %}<ol style="margin:0;padding-left:18px">{% for step in g.remediation %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}</td>
+      <td>{% if a %}<strong>{{ action_labels[a.action] }}</strong>{% if a.owner %}<div class="note">Owner: {{ a.owner }}</div>{% endif %}{% if a.note %}<div class="note">“{{ a.note }}”</div>{% endif %}<div class="note">{{ a.reviewer }} · {{ a.at }}</div>
+        {% else %}<span style="color:#92400E;font-weight:600">Awaiting decision</span>{% endif %}</td></tr>
     {% endfor %}
   </table>
-  <p class="muted">Proposed solutions are general guidance from the control pack, not specific to this code. They are a draft until the compliance expert reviews them.</p>
+  <p class="muted">Proposed solutions are general guidance from the control pack, not specific to this code. Nothing is applied automatically: a person accepts, defers or rejects each one. They are a draft until the compliance expert reviews them.</p>
   {% endif %}
 
   <h2>Findings</h2>
@@ -189,6 +211,24 @@
   {% for t in agreement.traps %}
   <p><strong>Trap case ({{ t.control_id }}):</strong> {{ "detected" if t.detected else "not detected" }}. {{ t.description }}</p>
   {% endfor %}
+  {% endif %}
+
+  {% if all_articles %}
+  <h2>Appendix: all {{ all_articles|length }} articles of the {{ pack.name }}</h2>
+  <p>{{ article_counts.assessed }} articles are assessed against the application's code and documents, {{ article_counts.questionnaire }} are decided from the questionnaire,
+    {{ article_counts.organisational }} need organisational evidence that a code review cannot see, and {{ article_counts.authority + article_counts.reference }} place no obligation on this application
+    (duties of authorities and other parties, definitions and final provisions).</p>
+  <p class="muted">How each article is treated is a draft until a compliance expert confirms it. Articles marked "needs organisational evidence" are candidates for further rules.</p>
+  <table>
+    <tr><th>Article</th><th>Result for this application</th><th>How it is handled</th></tr>
+    {% set ns = namespace(chapter="") %}
+    {% for a in all_articles %}
+    {% if a.chapter != ns.chapter %}{% set ns.chapter = a.chapter %}<tr><td colspan="3" style="background:#F1F5F9;font-weight:700">Chapter {{ a.chapter }}</td></tr>{% endif %}
+    <tr><td><strong>Article {{ a.number }}</strong><br>{{ a.title }}</td>
+      <td>{% if a.status %}<span class="tag s-{{ a.status }}">{{ results[a.status] }}</span>{% else %}<span class="muted">Not assessed</span>{% endif %}</td>
+      <td>{{ a.treatment_label }}<div class="note">{{ a.note }}</div></td></tr>
+    {% endfor %}
+  </table>
   {% endif %}
 
   <footer>
