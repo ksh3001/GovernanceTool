@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import streamlit as st
 
+from core.articles import TREATMENT_LABELS, article_rows, coverage_counts, load_article_map
+from core.config import load_settings
 from core.controls import Control
 from core.questionnaire import ANNEX_III_AREAS, ROLE_LABELS, Questionnaire
 from core.scope import (ScopeFile, ScopedRule, add_custom_rule, exclude_rule, finalise, include_rule,
@@ -115,6 +117,36 @@ def _custom_form(store: Store, scope: ScopeFile, user: str) -> None:
                 st.rerun()
 
 
+def _all_articles(framework: str, rules: list[ScopedRule]) -> None:
+    """Every article of the Act and how it is handled, so nothing is silently left out."""
+    amap = load_article_map(load_settings().packs_dir / framework)
+    if amap is None:
+        return
+    n = coverage_counts(amap)
+    with st.expander(f"All {len(amap.articles)} articles of the Act and how each is handled"):
+        st.caption(f"{n['assessed']} articles are assessed by the rules below, {n['questionnaire']} are decided from the "
+                   f"questionnaire, {n['organisational']} need evidence beyond code (candidates for new rules) and "
+                   f"{n['authority'] + n['reference']} place no duty on this application. A draft until a compliance "
+                   "expert confirms it.")
+        finals = {r.control.id: ("in_scope" if r.applies else "out") for r in rules}
+        show = st.radio("Show", ["All", "Assessed", "Needs organisational evidence", "No duty on the application"],
+                        horizontal=True, key=f"scope_art_filter_{framework}")
+        wanted = {"All": None, "Assessed": {"assessed", "questionnaire"},
+                  "Needs organisational evidence": {"organisational"},
+                  "No duty on the application": {"authority", "reference"}}[show]
+        lines = []
+        for row, e in zip(article_rows(amap, {}), amap.articles):
+            if wanted and row["treatment"] not in wanted:
+                continue
+            state = ""
+            if e.controls:
+                inside = [finals[c] == "in_scope" for c in e.controls if c in finals]
+                state = " · **in scope**" if any(inside) else " · not applicable to this app"
+            lines.append(f"- **Article {row['number']}** · {ui.E(row['title'])}{state}  \n"
+                         f"  <span class='muted'>{TREATMENT_LABELS.get(row['treatment'], row['treatment'])}. {ui.E(row['note'])}</span>")
+        st.markdown("\n".join(lines), unsafe_allow_html=True)
+
+
 def render(store: Store, app_id: str, framework: str, q: Questionnaire, tier: TierResult | None,
            controls: list[Control], applicability: list[Applicability], scope: ScopeFile) -> None:
     user = st.session_state.user
@@ -144,6 +176,8 @@ def render(store: Store, app_id: str, framework: str, q: Questionnaire, tier: Ti
         _answers(q, tier)
         if tier:
             st.caption(tier.reason)
+
+    _all_articles(framework, rules)
 
     st.subheader(f"In scope ({s.in_scope})")
     for r in rules:
