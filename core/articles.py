@@ -59,3 +59,46 @@ def article_rows(amap: ArticleMap, finals: dict[str, str]) -> list[dict]:
 
 def coverage_counts(amap: ArticleMap) -> dict[str, int]:
     return {t: sum(e.treatment == t for e in amap.articles) for t in TREATMENT_LABELS}
+
+
+# ---- article-level scope: where every article of the Act lands for one application -----------
+
+BUCKETS = {
+    "in_scope": "In scope",
+    "not_applicable": "Not applicable to this application",
+    "questionnaire": "Decided from the questionnaire",
+    "not_assessed": "May apply, not assessed yet",
+    "no_duty": "No duty on this application",
+}
+_BUCKET_OF = {"organisational": "not_assessed", "authority": "no_duty", "reference": "no_duty",
+              "questionnaire": "questionnaire"}
+
+
+class ArticleScope(BaseModel):
+    number: int
+    title: str
+    chapter: str
+    bucket: str
+    reason: str
+
+
+def article_scope(amap: ArticleMap, rules: dict[str, tuple[bool, str]]) -> list[ArticleScope]:
+    """Place every article in one bucket. `rules` maps rule id to (applies, reason), after any reviewer changes."""
+    out = []
+    for e in amap.articles:
+        if e.treatment == "assessed":
+            got = [rules[c] for c in e.controls if c in rules]
+            on = [reason for applies, reason in got if applies]
+            if on:
+                bucket, reason = "in_scope", " ".join(dict.fromkeys(on))
+            else:
+                bucket = "not_applicable"
+                reason = " ".join(dict.fromkeys(r for _, r in got)) or "Its rule is not part of the current scope."
+        else:
+            bucket, reason = _BUCKET_OF.get(e.treatment, "no_duty"), e.note
+        out.append(ArticleScope(number=e.number, title=e.title, chapter=e.chapter, bucket=bucket, reason=reason))
+    return out
+
+
+def scope_counts(rows: list[ArticleScope]) -> dict[str, int]:
+    return {b: sum(r.bucket == b for r in rows) for b in BUCKETS}

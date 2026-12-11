@@ -156,3 +156,15 @@ def verdict_banner(headline: str, detail: str, tone: str = "info") -> None:
 def empty_state(icon: str, title: str, body: str) -> None:
     st.markdown(f'<div class="empty"><div class="ei">{E(icon)}</div><div class="et">{E(title)}</div>'
                 f'<div class="eb">{E(body)}</div></div>', unsafe_allow_html=True)
+
+
+def stacked_bar_values(parts: list[tuple[str, int, str]]) -> str:
+    """Like stacked_bar, for any (label, count, colour) parts."""
+    total = sum(n for _, n, _ in parts)
+    if not total:
+        return ""
+    segs = "".join(f'<span class="seg" title="{E(label)}: {n}" style="width:{100 * n / total:.2f}%;background:{colour}"></span>'
+                   for label, n, colour in parts if n)
+    legend = "".join(f'<span class="lg"><i style="background:{colour}"></i>{E(label)} <b>{n}</b></span>'
+                     for label, n, colour in parts if n)
+    return f'<div class="stack">{segs}</div><div class="legend">{legend}</div>'

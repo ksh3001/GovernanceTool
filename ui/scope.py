@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from core.articles import TREATMENT_LABELS, article_rows, coverage_counts, load_article_map
+from core.articles import BUCKETS, article_scope, load_article_map, scope_counts
 from core.config import load_settings
 from core.controls import Control
 from core.questionnaire import ANNEX_III_AREAS, ROLE_LABELS, Questionnaire
@@ -17,6 +17,8 @@ TIER_COLOURS = {"prohibited": "#B91C1C", "high": "#C2410C", "limited": "#A16207"
                 "minimal": "#15803D", "out_of_scope": "#475569"}
 CHANGE_TAG = {"added": ("Added by reviewer", "tag-draft"), "removed": ("Removed by reviewer", "tag-draft"),
               "custom": ("Custom rule", "tag-ok")}
+BUCKET_COLOURS = {"in_scope": "#15803D", "not_applicable": "#94A3B8", "questionnaire": "#6366F1",
+                  "not_assessed": "#A16207", "no_duty": "#CBD5E1"}
 EVIDENCE = {"code": "Code", "document": "Documents", "both": "Code and documents"}
 FLAGS = ("interacts_with_people", "generates_synthetic_content", "emotion_or_biometric_categorisation", "deep_fake",
          "public_body_or_service", "credit_or_insurance", "gpai_model", "gpai_systemic_risk")
@@ -117,34 +119,37 @@ def _custom_form(store: Store, scope: ScopeFile, user: str) -> None:
                 st.rerun()
 
 
-def _all_articles(framework: str, rules: list[ScopedRule]) -> None:
-    """Every article of the Act and how it is handled, so nothing is silently left out."""
+TAB_HELP = {
+    "in_scope": "These articles apply to this application and are checked against its code and documents.",
+    "not_applicable": "The pack has a rule for each of these, but it does not apply to this application. The reason is shown.",
+    "questionnaire": "These are decided from your questionnaire answers, not from the code.",
+    "not_assessed": "These may apply to an application like this, but they need documents and processes that a code "
+                    "review cannot see, and there is no rule for them yet.",
+    "no_duty": "These set duties for authorities, the Commission, Member States or notified bodies, or contain "
+               "definitions, penalties and amendments to other laws. They place no obligation on this application.",
+}
+
+
+def _all_articles(framework: str, rules: list[ScopedRule]) -> dict[str, int] | None:
+    """All articles of the Act, each in the bucket it belongs to for this application, with the reason."""
     amap = load_article_map(load_settings().packs_dir / framework)
     if amap is None:
-        return
-    n = coverage_counts(amap)
-    with st.expander(f"All {len(amap.articles)} articles of the Act and how each is handled"):
-        st.caption(f"{n['assessed']} articles are assessed by the rules below, {n['questionnaire']} are decided from the "
-                   f"questionnaire, {n['organisational']} need evidence beyond code (candidates for new rules) and "
-                   f"{n['authority'] + n['reference']} place no duty on this application. A draft until a compliance "
-                   "expert confirms it.")
-        finals = {r.control.id: ("in_scope" if r.applies else "out") for r in rules}
-        show = st.radio("Show", ["All", "Assessed", "Needs organisational evidence", "No duty on the application"],
-                        horizontal=True, key=f"scope_art_filter_{framework}")
-        wanted = {"All": None, "Assessed": {"assessed", "questionnaire"},
-                  "Needs organisational evidence": {"organisational"},
-                  "No duty on the application": {"authority", "reference"}}[show]
-        lines = []
-        for row, e in zip(article_rows(amap, {}), amap.articles):
-            if wanted and row["treatment"] not in wanted:
-                continue
-            state = ""
-            if e.controls:
-                inside = [finals[c] == "in_scope" for c in e.controls if c in finals]
-                state = " · **in scope**" if any(inside) else " · not applicable to this app"
-            lines.append(f"- **Article {row['number']}** · {ui.E(row['title'])}{state}  \n"
-                         f"  <span class='muted'>{TREATMENT_LABELS.get(row['treatment'], row['treatment'])}. {ui.E(row['note'])}</span>")
-        st.markdown("\n".join(lines), unsafe_allow_html=True)
+        return None
+    rows = article_scope(amap, {r.control.id: (r.applies, r.reason) for r in rules})
+    n = scope_counts(rows)
+    st.markdown(f"#### Articles of the Act: {n['in_scope']} of {len(rows)} in scope")
+    st.markdown(ui.stacked_bar_values([(BUCKETS[b], n[b], BUCKET_COLOURS[b]) for b in BUCKETS]), unsafe_allow_html=True)
+    tabs = st.tabs([f"{BUCKETS[b]} ({n[b]})" for b in BUCKETS])
+    for tab, bucket in zip(tabs, BUCKETS):
+        with tab:
+            st.caption(TAB_HELP[bucket])
+            shown = [r for r in rows if r.bucket == bucket]
+            if not shown:
+                st.caption("None.")
+            st.markdown("\n".join(f"- **Article {r.number}** · {ui.E(r.title)}  \n  <span class='muted'>{ui.E(r.reason)}</span>"
+                                   for r in shown), unsafe_allow_html=True)
+    st.caption("How each article is grouped is a draft until a compliance expert confirms it.")
+    return n
 
 
 def render(store: Store, app_id: str, framework: str, q: Questionnaire, tier: TierResult | None,
@@ -160,6 +165,9 @@ def render(store: Store, app_id: str, framework: str, q: Questionnaire, tier: Ti
         st.info("The questionnaire has proposed the rules below. Remove any that do not apply in practice, add back "
                 "any you want checked, or add your own. Then finalise the scope to run the assessment.")
 
+    amap = load_article_map(load_settings().packs_dir / framework)
+    n_art = (scope_counts(article_scope(amap, {r.control.id: (r.applies, r.reason) for r in rules}))
+             if amap else None)
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         st.caption("Risk tier")
@@ -167,8 +175,13 @@ def render(store: Store, app_id: str, framework: str, q: Questionnaire, tier: Ti
             st.markdown(f'<span class="tag" style="background:{TIER_COLOURS.get(tier.tier, "#475569")};color:#fff;'
                         f'font-size:1rem;padding:4px 14px">{ui.E(tier.label)}</span>', unsafe_allow_html=True)
             st.caption(tier.legal_basis)
-    c2.metric("Rules in scope", s.in_scope, delta=f"{s.proposed} proposed by the questionnaire", delta_color="off")
-    c3.metric("Not applicable", s.out_of_scope, help="Ruled out by the risk tier, your role or your answers.")
+    if n_art:
+        c2.metric("Articles in scope", f"{n_art['in_scope']} of {len(amap.articles)}",
+                  help="Articles of the Act that apply to this application and are checked. The rest are explained below.")
+        c3.metric("Rules in scope", s.in_scope, delta=f"{s.proposed} proposed by the questionnaire", delta_color="off")
+    else:
+        c2.metric("Rules in scope", s.in_scope, delta=f"{s.proposed} proposed by the questionnaire", delta_color="off")
+        c3.metric("Not applicable", s.out_of_scope, help="Ruled out by the risk tier, your role or your answers.")
     c4.metric("Changed by reviewer", s.removed + s.added + s.custom,
               delta=f"{s.removed} removed · {s.added} added · {s.custom} custom", delta_color="off")
 
@@ -179,14 +192,15 @@ def render(store: Store, app_id: str, framework: str, q: Questionnaire, tier: Ti
 
     _all_articles(framework, rules)
 
-    st.subheader(f"In scope ({s.in_scope})")
+    st.subheader(f"Rules checked ({s.in_scope})")
+    st.caption("The rules behind the articles in scope. Remove one, add one back or add your own custom rule.")
     for r in rules:
         if r.applies:
             _rule_row(store, scope, r, user)
     if not scope.finalised:
         _custom_form(store, scope, user)
 
-    st.subheader(f"Not applicable ({s.out_of_scope})")
+    st.subheader(f"Rules not applicable ({s.out_of_scope})")
     if not s.out_of_scope:
         st.caption("Every rule in the pack applies.")
     elif st.toggle("Show each rule that was ruled out, and why", key=f"scope_show_na_{framework}",

@@ -31,3 +31,20 @@ def test_worst_status_wins_for_an_article_with_several_rules():
     assert article_result(art50, finals) == "not_met"
     assert article_result(art50, {c: "not_applicable" for c in art50.controls}) == "not_applicable"
     assert article_rows(amap, finals)[49]["status"] == "not_met"
+
+
+def test_article_scope_for_the_loan_sample_adds_up_to_113():
+    from core.articles import article_scope, scope_counts
+    from core.questionnaire import Questionnaire
+    from core.tiers import control_applicability, load_classifier
+    q = Questionnaire.model_validate_json((ROOT / "samples/loan_assistant/questionnaire.json").read_text())
+    controls = load_controls(PACK)
+    tier = load_classifier(PACK)(q)
+    applic = control_applicability(controls, tier.tier, q)
+    rules = {a.control_id: (a.applies, a.reason) for a in applic}
+    rows = article_scope(load_article_map(PACK), rules)
+    n = scope_counts(rows)
+    assert sum(n.values()) == len(rows) == 113
+    assert n == {"in_scope": 18, "not_applicable": 2, "questionnaire": 3, "not_assessed": 15, "no_duty": 75}
+    by = {r.number: r for r in rows}
+    assert by[47].bucket == "in_scope" and by[53].bucket == "not_applicable" and "general-purpose" in by[53].reason
