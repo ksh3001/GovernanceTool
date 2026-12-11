@@ -64,3 +64,12 @@ def test_install_samples_is_idempotent(tmp_path):
     assert len(install_samples(store, SAMPLES, ["eu_ai_act"], "asha")) == 2
     assert install_samples(store, SAMPLES, ["eu_ai_act"], "asha") == []
     assert len(store.list_apps()) == 2
+
+
+def test_sample_forms_list_loan_first():
+    from core.config import ROOT
+    from core.samples import sample_forms
+    forms = sample_forms(ROOT / "samples")
+    assert [f.key for f in forms][0] == "loan_assistant"
+    assert forms[0].ready_for_demo and forms[0].questionnaire.credit_or_insurance
+    assert {f.key for f in forms} == {"loan_assistant", "hr_cv_screener", "support_chatbot"}

@@ -7,6 +7,7 @@ from core.config import ROOT, load_settings
 from core.onboarding import onboard_application
 from core.packs import discover_packs
 from core.questionnaire import ANNEX_III_AREAS, PROHIBITED_PRACTICES, ROLE_LABELS, Questionnaire
+from core.samples import sample_forms
 from core.scope import preview
 from core.store import Store
 from ui import components as ui
@@ -56,10 +57,37 @@ def _preview_card(q: Questionnaire, frameworks: list[str]) -> None:
             st.caption("You can still remove, add back or add custom rules in step 1 after saving.")
 
 
+def _prefill(form) -> None:
+    """Button callback: put a bundled sample's details and answers into the form widgets."""
+    _clear()
+    q, s = form.questionnaire, st.session_state
+    s.update(ob_name=form.name, ob_repo=form.repo_path, ob_docs=form.docs_path, ob_purpose=q.purpose, ob_role=q.role,
+             ob_eu=q.eu_market, ob_area=q.annex_iii_area, ob_safety=q.safety_component_annex_i,
+             ob_affects=q.affects_individuals, ob_autonomy=q.autonomy, ob_narrow=q.narrow_procedural_task,
+             ob_interacts=q.interacts_with_people, ob_synthetic=q.generates_synthetic_content,
+             ob_emotion=q.emotion_or_biometric_categorisation, ob_deepfake=q.deep_fake,
+             ob_public=q.public_body_or_service, ob_credit=q.credit_or_insurance, ob_gpai=q.gpai_model,
+             ob_systemic=q.gpai_systemic_risk)
+    for k in q.prohibited_practices:
+        s[f"pp_{k}"] = True
+
+
+def _sample_picker() -> None:
+    forms = sample_forms(ROOT / "samples")
+    with st.container(border=True):
+        st.markdown("**Start from a sample** · fills in every field so you can see the flow, then change anything you like")
+        c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+        pick = c1.selectbox("Sample application", forms, key="ob_sample_pick", label_visibility="collapsed",
+                            format_func=lambda f: f.name + (" (recommended for the demo)" if f.ready_for_demo else ""))
+        c2.button("Fill the form", key="ob_fill", width="stretch", on_click=_prefill, args=(pick,))
+
+
 def render(store: Store) -> None:
-    st.title("Onboard an application")
-    st.caption("Tell us about the application. Your answers decide the risk tier and which rules it is assessed "
-               "against.")
+    ui.page_title("Onboard an application",
+                  "Tell us about the application. Your answers decide the risk tier and which rules it is assessed against.")
+    st.markdown(ui.stepper([("Onboard", "todo"), ("Scope", "todo"), ("Run", "todo"), ("Review", "todo"),
+                            ("Report", "todo")], "Onboard"), unsafe_allow_html=True)
+    _sample_picker()
     frameworks = st.session_state.get("frameworks", [])
     left, right = st.columns([3, 2], gap="large")
 
@@ -79,7 +107,8 @@ def render(store: Store) -> None:
                      placeholder="e.g. Ranks job applicants' CVs for recruiters.")
         st.radio("Your organisation's role", list(ROLE_LABELS), format_func=ROLE_LABELS.get, key="ob_role",
                  help="Providers and deployers have different duties under the Act.")
-        st.checkbox("Placed on the market or used in the EU", value=True, key="ob_eu")
+        st.session_state.setdefault("ob_eu", True)
+        st.checkbox("Placed on the market or used in the EU", key="ob_eu")
         st.selectbox("Does it operate in any of these areas?", list(ANNEX_III_AREAS), format_func=ANNEX_III_AREAS.get,
                      key="ob_area")
         st.checkbox("It is a safety component of a regulated product (machinery, medical device, vehicle, toys...)",
@@ -145,5 +174,5 @@ def render(store: Store) -> None:
 
 
 def _clear() -> None:
-    for k in [k for k in st.session_state if str(k).startswith(("ob_", "pp_"))]:
+    for k in [k for k in st.session_state if str(k).startswith(("ob_", "pp_")) and k != "ob_sample_pick"]:
         del st.session_state[k]

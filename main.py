@@ -1,15 +1,14 @@
 """Provenix POC-Lite entry point: streamlit run main.py"""
 from __future__ import annotations
 
-import hmac
-
 import streamlit as st
 
 from core.config import ROOT, load_settings
 from core.overview import build_overview
 from core.packs import discover_packs
 from core.store import Store
-from ui import app_page, home, onboarding, style
+from core.auth import ensure_demo_accounts
+from ui import app_page, applications, help as help_page, home, login, onboarding, style
 from ui import components as ui
 from ui.nav import footer, go, header
 
@@ -25,35 +24,7 @@ def services():
 
 
 settings, store = services()
-
-
-def sign_in() -> None:
-    left, right = st.columns([1.2, 1], gap="large")
-    with left:
-        st.markdown(
-            '<div class="hero"><div class="brand">🛡️ Provenix</div><h1>Know your AI is compliant before the regulator asks.</h1>'
-            '<div class="tag-line">Onboard an AI application, let the questionnaire choose the rules, assess the code '
-            'against them, and sign off a report with every finding traced to evidence.</div>'
-            '<div class="feat"><span class="fi">🧭</span><span><b>Questionnaire-driven scope.</b> Rules apply by risk tier, role and answers, each with a reason.</span></div>'
-            '<div class="feat"><span class="fi">🔎</span><span><b>Evidence you can check.</b> Every finding cites exact file lines.</span></div>'
-            '<div class="feat"><span class="fi">✍️</span><span><b>People stay in charge.</b> Confirm or override, with an audit trail.</span></div>'
-            '</div>', unsafe_allow_html=True)
-    with right:
-        with st.container(border=True):
-            st.subheader("Sign in")
-            st.caption("Your name is recorded on every review decision.")
-            with st.form("signin", border=False):
-                name = st.text_input("Your name")
-                password = st.text_input("Demo password", type="password") if settings.demo_password else ""
-                submitted = st.form_submit_button("Continue", type="primary", width="stretch")
-            if submitted:
-                if not name.strip():
-                    st.error("Please enter your name.")
-                elif settings.demo_password and not hmac.compare_digest(password, settings.demo_password):
-                    st.error("Incorrect password.")
-                else:
-                    st.session_state.user = name.strip()
-                    st.rerun()
+ensure_demo_accounts(settings.data_dir)
 
 
 def framework_picker() -> None:
@@ -92,13 +63,15 @@ def sidebar_top() -> None:
     with st.sidebar:
         st.markdown('<div class="brand">🛡️ Provenix</div>', unsafe_allow_html=True)
         st.caption("AI governance assessment")
-        st.markdown(ui.profile(st.session_state.user), unsafe_allow_html=True)
+        st.markdown(ui.profile(st.session_state.user, st.session_state.get("user_role", "Reviewer")), unsafe_allow_html=True)
         if not st.session_state.get("framework_confirmed"):
             return
         page = st.session_state.get("page", "home")
         st.markdown('<div class="navlabel">Main</div>', unsafe_allow_html=True)
-        for label, target, active in (("📊  Overview", "home", page in ("home", "app")),
-                                      ("➕  Onboard an application", "onboard", page == "onboard")):
+        for label, target, active in (("📊  Overview", "home", page == "home"),
+                                      ("🗂️  Applications", "apps", page in ("apps", "app")),
+                                      ("➕  Onboard an application", "onboard", page == "onboard"),
+                                      ("📘  Help and guides", "help", page == "help")):
             st.button(label, key=f"nav_{target}", width="stretch", type="primary" if active else "secondary",
                       on_click=go, args=(target,))
 
@@ -122,7 +95,7 @@ def sidebar_bottom(overview) -> None:
 
 
 if "user" not in st.session_state:
-    sign_in()
+    login.render(settings)
 else:
     apps = store.list_apps()
     overview = build_overview(store, apps, settings.packs_dir)
@@ -131,6 +104,10 @@ else:
         if st.session_state.get("page") == "onboard":
             header("Applications", "Onboard an application", mode=settings.llm_mode)
             onboarding.render(store)
+        elif st.session_state.get("page") == "apps":
+            applications.render(store, settings, overview, apps)
+        elif st.session_state.get("page") == "help":
+            help_page.render(settings)
         elif st.session_state.get("page") == "app":
             app_page.render(store, settings, st.session_state.app_id)
         else:

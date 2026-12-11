@@ -51,3 +51,13 @@ for the offline replay.
 ```
 pytest
 ```
+
+
+## Sign-in and data
+
+- Accounts live in `data/users.json` (salted PBKDF2 hashes). On first start two demo accounts are created:
+  `admin` / `Provenix@2026` and `demo` / `Demo@2026`. Change them before sharing the app. New users can sign up on the login page.
+- All application data is plain JSON under `data/apps/<app>/` and is committed with the repository. Logs and
+  fetched checkouts are git-ignored. Application records store the absolute path of a local repo folder, so
+  sample apps loaded on one machine will point at that machine's paths.
+- A step-by-step onboarding walkthrough with sample answers is in `docs/ONBOARDING_GUIDE.md` and under **Help** in the app.

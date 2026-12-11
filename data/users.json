@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "display_name": "Admin User",
+      "role": "admin",
+      "salt": "5361cbf2b94739b90aee0bc0923d9ba3",
+      "password_hash": "14804e0ddeaa65187e74cd5271beb28de6c522fe8c678645c04a24732bc4342b",
+      "created_at": "2026-12-11T10:10:12+00:00"
+    },
+    {
+      "username": "demo",
+      "display_name": "Demo Reviewer",
+      "role": "reviewer",
+      "salt": "93266e26462d24abf52c698b1686d791",
+      "password_hash": "0164a018ea7ccc98f49de350eea4a359ace6d2ca56eff8fd2fa4177f346ae33a",
+      "created_at": "2026-12-11T10:10:12+00:00"
+    }
+  ]
+}

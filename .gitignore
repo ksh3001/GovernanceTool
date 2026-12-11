@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .env
-data/
+data/checkouts/
+data/apps/*/logs/
+data/*.tmp
 .pytest_cache/
 control_packs/logs/

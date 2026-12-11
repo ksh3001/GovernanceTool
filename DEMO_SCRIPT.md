@@ -13,7 +13,7 @@ code against them; get a report a person has signed off.
    then commit `demo/replay_cache.jsonl`.
 2. **Check it offline.** Run `python scripts/check_demo.py`. It must end with **DEMO READY**.
 3. In `.env`, set `PROVENIX_LLM_MODE=replay`.
-4. Delete the `data/` folder for a clean start, then run `streamlit run main.py`.
+4. For a clean start, delete the `data/apps/` folder (keep `data/users.json`), then run `streamlit run main.py`.
 
 Re-record (step 1) after any change to the questionnaire answers of a sample, the control pack, the prompts or
 the sample files. Each of these changes the prompts, so the saved answers stop matching.
@@ -22,8 +22,8 @@ the sample files. Each of these changes the prompts, so the saved answers stop m
 
 | Step | Do | Say |
 |---|---|---|
-| 1. Sign in | Enter your name and pick **EU AI Act**. Point at the greyed-out ISO 42001 and NIST AI RMF. | "One framework is fully built. The pack structure takes more." |
-| 2. Onboard | Click **＋ Onboard an application** and fill in the values in the table below. **Watch the live preview on the right as you answer.** | "The answers decide the risk tier and which of the 21 EU AI Act rules apply. Watch the count change." |
+| 1. Sign in | Sign in as `demo` / `Demo@2026` and pick **EU AI Act**. Point at the greyed-out ISO 42001 and NIST AI RMF. | "One framework is fully built. The pack structure takes more." |
+| 2. Onboard | Click **＋ Onboard an application**. Either pick *Loan Pre-Approval Assistant* under **Start from a sample** and click **Fill the form**, or fill in the values in the table below by hand. Full walkthrough: `docs/ONBOARDING_GUIDE.md`, also under **Help** in the app. **Watch the live preview on the right as you answer.** | "The answers decide the risk tier and which of the 21 EU AI Act rules apply. Watch the count change." |
 | 3. Show the logic | While filling in: choose the area *Access to essential services*, so the tier becomes **High risk · Annex III 5(b)**. Switch the role from *Provider* to *Both* and show Article 26 (deployer duties) appear. Tick *assesses creditworthiness* and show Article 27 (fundamental rights impact assessment) appear. | "Providers and deployers have different duties. A bank that builds and runs its own credit tool has both, plus a rights impact assessment." |
 | 4. Save | Click **Save application**. You land on **step 1 · Rule scope**. | |
 | 5. Agree the rules | Show **16 rules in scope** and the reason next to each one. Show the **Not applicable** list with the reason each rule was ruled out. | "Nothing is a black box. Every rule in or out has a reason." |
