@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from core.articles import BUCKETS, article_scope, load_article_map, scope_counts
+from core.articles import article_scope, load_article_map, scope_counts
 from core.config import load_settings
 from core.controls import Control
 from core.questionnaire import ANNEX_III_AREAS, ROLE_LABELS, Questionnaire
@@ -119,35 +119,50 @@ def _custom_form(store: Store, scope: ScopeFile, user: str) -> None:
                 st.rerun()
 
 
-TAB_HELP = {
-    "in_scope": "These articles apply to this application and are checked against its code and documents.",
-    "not_applicable": "The pack has a rule for each of these, but it does not apply to this application. The reason is shown.",
-    "questionnaire": "These are decided from your questionnaire answers, not from the code.",
-    "not_assessed": "These may apply to an application like this, but they need documents and processes that a code "
-                    "review cannot see, and there is no rule for them yet.",
-    "no_duty": "These set duties for authorities, the Commission, Member States or notified bodies, or contain "
-               "definitions, penalties and amendments to other laws. They place no obligation on this application.",
+# Three plain groups for the screen. The five finer buckets in core.articles stay, for the report and tests.
+GROUPS = {
+    "checked": ("Checked for this application", ("in_scope", "questionnaire"), "#15803D",
+                "These articles apply to this application. Most are checked against its code and documents; "
+                "Articles 2, 5 and 6 are settled by your questionnaire answers."),
+    "not_checked": ("May apply, but not checked yet", ("not_assessed",), "#A16207",
+                    "These may apply to an application like this, but they depend on documents and processes a code "
+                    "review cannot see, and there is no rule for them yet."),
+    "no_apply": ("Does not apply to this application", ("not_applicable", "no_duty"), "#94A3B8",
+                 "Either your risk tier, role or answers rule them out, or they only set duties for authorities and "
+                 "other parties. The reason is shown with each group."),
 }
 
 
+def _by_reason(rows) -> None:
+    """List articles under their reason, so the same sentence is not repeated on every line."""
+    groups: dict[str, list] = {}
+    for r in rows:
+        groups.setdefault(r.reason, []).append(r)
+    for reason, items in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        st.markdown(f"**{ui.E(reason)}**", unsafe_allow_html=True)
+        st.markdown("\n".join(f"- Article {r.number} · {ui.E(r.title)}" for r in items), unsafe_allow_html=True)
+
+
 def _all_articles(framework: str, rules: list[ScopedRule]) -> dict[str, int] | None:
-    """All articles of the Act, each in the bucket it belongs to for this application, with the reason."""
+    """All articles of the Act in three groups for this application, each with the reason."""
     amap = load_article_map(load_settings().packs_dir / framework)
     if amap is None:
         return None
     rows = article_scope(amap, {r.control.id: (r.applies, r.reason) for r in rules})
-    n = scope_counts(rows)
-    st.markdown(f"#### Articles of the Act: {n['in_scope']} of {len(rows)} in scope")
-    st.markdown(ui.stacked_bar_values([(BUCKETS[b], n[b], BUCKET_COLOURS[b]) for b in BUCKETS]), unsafe_allow_html=True)
-    tabs = st.tabs([f"{BUCKETS[b]} ({n[b]})" for b in BUCKETS])
-    for tab, bucket in zip(tabs, BUCKETS):
+    sizes = {g: sum(r.bucket in spec[1] for r in rows) for g, spec in GROUPS.items()}
+    n = sizes
+    st.markdown(f"#### The Act has {len(rows)} articles. For this application:")
+    st.markdown(ui.stacked_bar_values([(GROUPS[g][0], sizes[g], GROUPS[g][2]) for g in GROUPS]), unsafe_allow_html=True)
+    st.caption(f"{sizes['checked']} are checked, {sizes['not_checked']} may apply but have no rule yet, and "
+               f"{sizes['no_apply']} do not apply.")
+    tabs = st.tabs([f"{GROUPS[g][0]} ({sizes[g]})" for g in GROUPS])
+    for tab, (g, spec) in zip(tabs, GROUPS.items()):
         with tab:
-            st.caption(TAB_HELP[bucket])
-            shown = [r for r in rows if r.bucket == bucket]
+            st.caption(spec[3])
+            shown = [r for r in rows if r.bucket in spec[1]]
             if not shown:
                 st.caption("None.")
-            st.markdown("\n".join(f"- **Article {r.number}** · {ui.E(r.title)}  \n  <span class='muted'>{ui.E(r.reason)}</span>"
-                                   for r in shown), unsafe_allow_html=True)
+            _by_reason(shown)
     st.caption("How each article is grouped is a draft until a compliance expert confirms it.")
     return n
 
@@ -176,7 +191,7 @@ def render(store: Store, app_id: str, framework: str, q: Questionnaire, tier: Ti
                         f'font-size:1rem;padding:4px 14px">{ui.E(tier.label)}</span>', unsafe_allow_html=True)
             st.caption(tier.legal_basis)
     if n_art:
-        c2.metric("Articles in scope", f"{n_art['in_scope']} of {len(amap.articles)}",
+        c2.metric("Articles checked", f"{n_art['in_scope'] + n_art['questionnaire']} of {len(amap.articles)}",
                   help="Articles of the Act that apply to this application and are checked. The rest are explained below.")
         c3.metric("Rules in scope", s.in_scope, delta=f"{s.proposed} proposed by the questionnaire", delta_color="off")
     else:
