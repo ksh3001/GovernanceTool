@@ -19,7 +19,7 @@ def _read(rel: str) -> str:
 def render(settings: Settings) -> None:
     header("Help", mode=settings.llm_mode)
     ui.page_title("Help and guides", "How to onboard an application, sample data to try, and the demo script")
-    guide, samples, demo = st.tabs(["Onboarding guide", "Sample data", "Demo script"])
+    guide, samples, demo, demo2 = st.tabs(["Onboarding guide", "Sample data", "Demo: loan app", "Demo: new repo"])
     with guide:
         if st.button("＋  Start onboarding now", type="primary", key="help_start"):
             st.session_state.page = "onboard"
@@ -36,3 +36,5 @@ def render(settings: Settings) -> None:
                                    file_name=f"{f.key}_questionnaire.json", mime="application/json", key=f"dl_{f.key}")
     with demo:
         st.markdown(_read("DEMO_SCRIPT.md"))
+    with demo2:
+        st.markdown(_read("docs/DEMO_NEW_REPO.md"))

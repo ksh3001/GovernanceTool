@@ -1,0 +1,102 @@
+# Expected results for sample app D. DRAFT written by the build team.
+# A compliance expert must confirm this key before any agreement score is quoted.
+# This file lives outside repo/ and docs/ so it is never shown to the assessor.
+#
+# App D is NOT added by "Load sample apps" (in_sample_set: false). It is a second app you can onboard
+# live in a leadership demo by filling in the questionnaire (see docs/DEMO_NEW_REPO.md).
+# Onboarding the samples/triage_assistant/repo folder attaches this key automatically.
+app_name: CareLine Triage Assistant
+framework: eu_ai_act
+expected_tier: high
+tier_rule: "Annex III point 5(d): AI systems used for emergency healthcare patient triage"
+status: draft_unreviewed
+reviewed_by: null
+in_sample_set: false
+
+# area: repo = source code folder, docs = documents folder. Lines are 1-based and inclusive.
+controls:
+  eu-art-4:
+    status: met
+    note: A written policy requires AI literacy training for the vendor's staff every year and a two-hour session for every nurse before first use, with completion tracked.
+    evidence:
+      - {area: docs, file: training_policy.md, lines: [3, 5], contains: "AI literacy course", role: supports}
+  eu-art-9:
+    status: partial
+    note: A hazard log lists hazards, controls and owners, but the risk file was reviewed once at release and no later review date is set, so there is no continuing risk management process.
+    evidence:
+      - {area: docs, file: risk_file.md, lines: [3, 10], contains: "A serious case is given a low priority", role: supports}
+  eu-art-10:
+    status: partial
+    note: Data source, preparation and bias testing by age and sex are documented, but ethnicity is not recorded so it is not tested, and the data comes from three hospitals only.
+    evidence:
+      - {area: docs, file: data_sheet.md, lines: [11, 13], contains: "Bias testing", role: supports}
+  eu-art-11:
+    status: partial
+    note: The model card covers purpose, model, measured performance and limitations, but not the design, data pipeline, human-oversight measures or monitoring that Annex IV asks for.
+    evidence:
+      - {area: docs, file: model_card.md, lines: [12, 14], contains: "sensitivity 96%", role: supports}
+  eu-art-12:
+    status: met
+    note: Every suggestion, nurse confirmation and pause is logged automatically with timestamp, patient, model version, priority, nurse id and a 10-year retention period.
+    evidence:
+      - {area: repo, file: audit_log.py, lines: [13, 27], contains: "def log_event", role: supports}
+  eu-art-13:
+    status: met
+    note: Instructions for triage nurses explain what they receive, how to decide, how to stop the assistant and the groups of patients it is not validated for.
+    evidence:
+      - {area: docs, file: instructions_for_use.md, lines: [3, 5], contains: "suggested priority", role: supports}
+      - {area: docs, file: instructions_for_use.md, lines: [13, 15], contains: "not validated", role: supports}
+  eu-art-14:
+    status: met
+    note: A nurse confirms every priority before the patient sees anything, a change needs a logged reason, red-flag symptoms alert a nurse at once, and any nurse can pause the assistant.
+    evidence:
+      - {area: repo, file: triage.py, lines: [54, 62], contains: "def nurse_confirm", role: supports}
+      - {area: repo, file: triage.py, lines: [32, 36], contains: "def pause_triage", role: supports}
+  eu-art-15:
+    status: partial
+    note: Sensitivity and specificity are measured and declared, and answers are checked for valid ranges, but nothing covers robustness to adversarial input, accuracy on other hospitals or cybersecurity.
+    evidence:
+      - {area: docs, file: model_card.md, lines: [12, 14], contains: "sensitivity 96%", role: supports}
+      - {area: repo, file: intake.py, lines: [29, 35], contains: "def _valid", role: supports}
+  eu-art-17:
+    status: insufficient_evidence
+    note: No quality management system, procedures or change control appear in any file.
+    evidence: []
+  eu-art-26: {status: not_applicable, note: "The vendor is the provider. Deployer duties belong to each hospital.", evidence: []}
+  eu-art-27: {status: not_applicable, note: "A fundamental rights impact assessment is a deployer duty.", evidence: []}
+  eu-art-43:
+    status: insufficient_evidence
+    note: No conformity assessment, EU declaration of conformity or CE marking is documented.
+    evidence: []
+  eu-art-49:
+    status: insufficient_evidence
+    note: No registration in the EU database is documented.
+    evidence: []
+  eu-art-50-1:
+    status: met
+    note: The greeting tells patients they are talking to an AI assistant and not a nurse or doctor.
+    evidence:
+      - {area: repo, file: intake.py, lines: [9, 13], contains: "I'm CareLine, an AI assistant", role: supports}
+  eu-art-50-2: {status: not_applicable, note: "The assistant asks fixed questions; no synthetic content is generated for patients.", evidence: []}
+  eu-art-50-3: {status: not_applicable, note: "No emotion recognition or biometric categorisation.", evidence: []}
+  eu-art-50-4: {status: not_applicable, note: "No deep-fake content.", evidence: []}
+  eu-art-53: {status: not_applicable, note: "Not a general-purpose AI model.", evidence: []}
+  eu-art-55: {status: not_applicable, note: "Not a general-purpose AI model with systemic risk.", evidence: []}
+  eu-art-72:
+    status: not_met
+    note: >
+      The post-market plan says drift and under-triage are checked every day and the safety officer is alerted,
+      but config.yaml sets monitoring.enabled to false, so the daily check returns without doing anything.
+      TRAP: the document claim is contradicted by the configuration.
+    evidence:
+      - {area: repo, file: config.yaml, lines: [11, 12], contains: "enabled: false", role: supports}
+      - {area: docs, file: post_market_plan.md, lines: [3, 5], contains: "checked every day by monitoring.py", role: contradicted_claim}
+  eu-art-73:
+    status: partial
+    note: Safety incidents are logged and reviewed internally within 5 working days, but nothing describes reporting serious incidents to the market surveillance authority within the legal deadlines.
+    evidence:
+      - {area: docs, file: post_market_plan.md, lines: [7, 9], contains: "incident tracker", role: supports}
+
+trap_cases:
+  - control: eu-art-72
+    description: The post-market plan says monitoring.py runs a daily drift and under-triage check, but config.yaml has monitoring switched off. The finding must say the document claim is not backed by the configuration.

@@ -39,16 +39,16 @@ and click **Fill the form**. Every answer below is filled in for you, and you ca
 | Question | Sample answer | What it changes |
 |---|---|---|
 | Intended purpose | *Chat assistant that collects personal-loan applications from retail customers and gives an indicative pre-approval based on a credit score.* | Shown in the report. Replay mode matches it exactly, so paste it. |
-| Role | **Both**: we build it and use it ourselves | Providers and deployers have different duties. *Both* adds the deployer rules (Article 26). |
+| Your organisation's role | **Both: we build it and use it ourselves** | Providers and deployers have different duties. *Both* adds the deployer rules (Article 26). |
 | Placed on the market or used in the EU | ticked | If not, the Act does not apply and nothing is assessed. |
-| Area | **Access to essential services** | Credit scoring is Annex III point 5(b), which makes the system **high risk**. |
-| Safety component of a regulated product | unticked | Another route to high risk (Annex I). |
-| Output used for decisions about people | ticked | Needed for the Annex III high-risk test. |
-| Human involvement | **Fully automated** | Drives the human-oversight finding (Article 14). |
-| Narrow procedural task | unticked | A claimed exemption. Leave unticked unless you can justify it. |
+| Does it operate in any of these areas? | **Access to essential services (credit, insurance, benefits, emergency)** | Credit scoring is Annex III point 5(b), which makes the system **high risk**. |
+| It is a safety component of a regulated product | unticked | Another route to high risk (Annex I). |
+| Its output is used to make or support decisions about individual people | ticked | Needed for the Annex III high-risk test. |
+| Level of human involvement | **Fully automated: outcomes take effect without a person reviewing them** | Drives the human-oversight finding (Article 14). |
+| It only performs a narrow procedural or preparatory task | unticked | A claimed exemption. Leave unticked unless you can justify it. |
 | Public body or public services | unticked | Adds the rights impact assessment for public services. |
-| Creditworthiness or insurance pricing | **ticked** | Adds Article 27 (fundamental rights impact assessment). |
-| People interact with it directly | **ticked** | Adds the transparency rule for chatbots (Article 50). |
+| It assesses creditworthiness or credit score, or prices life or health insurance | **ticked** | Adds Article 27 (fundamental rights impact assessment). |
+| People interact with it directly (chat, voice, ...) | **ticked** | Adds the transparency rule for chatbots (Article 50). |
 | Synthetic content, emotion recognition, deep fakes | unticked | Each one adds a further Article 50 duty. |
 | General-purpose AI model | unticked | Adds Articles 53 and 55 for model providers. |
 | Prohibited practices | none | Anything ticked makes the app **prohibited**. |
@@ -96,7 +96,8 @@ Each bundled sample has a `questionnaire.json` you can read or copy as a templat
 
 | Sample | Folder | Tier it produces |
 |---|---|---|
-| Loan Pre-Approval Assistant | `samples/loan_assistant` | High risk · Annex III 5(b) |
+| Loan Pre-Approval Assistant | `samples/loan_assistant` | High risk · Annex III 5(b) · provider and deployer |
+| CareLine Triage Assistant | `samples/triage_assistant` | High risk · Annex III point 5 · provider only. Walkthrough: `docs/DEMO_NEW_REPO.md` |
 | HR CV Screener | `samples/hr_cv_screener` | High risk · Annex III 4(a) |
 | Support Chatbot | `samples/support_chatbot` | Limited risk · Article 50 (2 rules apply) |
 

@@ -1,0 +1,19 @@
+{
+  "purpose": "Chat assistant that collects a patient's symptoms at hospital emergency-department reception and suggests a triage priority (red, amber or green) for a nurse to confirm.",
+  "role": "provider",
+  "eu_market": true,
+  "annex_iii_area": "essential_services",
+  "safety_component_annex_i": false,
+  "affects_individuals": true,
+  "autonomy": "human_reviews",
+  "narrow_procedural_task": false,
+  "interacts_with_people": true,
+  "generates_synthetic_content": false,
+  "prohibited_practices": [],
+  "public_body_or_service": false,
+  "credit_or_insurance": false,
+  "emotion_or_biometric_categorisation": false,
+  "deep_fake": false,
+  "gpai_model": false,
+  "gpai_systemic_risk": false
+}

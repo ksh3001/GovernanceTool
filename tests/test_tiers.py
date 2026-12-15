@@ -77,7 +77,7 @@ def test_steps_trace_shows_every_rule_checked_in_order():
     assert [s.matched for s in r.steps][:3] == [True, False, False]
 
 
-@pytest.mark.parametrize("app", ["hr_cv_screener", "support_chatbot"])
+@pytest.mark.parametrize("app", ["hr_cv_screener", "support_chatbot", "loan_assistant", "triage_assistant"])
 def test_applicability_matches_answer_key(app):
     """Controls the key marks not_applicable are exactly those the code marks not applicable."""
     questionnaire = sample_q(app)

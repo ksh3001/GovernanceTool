@@ -1,0 +1,14 @@
+# CareLine Triage Assistant: runtime settings. Sample application D. Fictional.
+model:
+  name: careline-triage
+  version: "1.4"
+  path: models/careline_triage_v1_4.bin
+
+audit:
+  log_file: logs/triage_events.jsonl
+  retention_years: 10
+
+monitoring:
+  enabled: false              # off while the pilot hospitals finish onboarding
+  baseline_override_rate: 0.08
+  alert_margin: 0.05

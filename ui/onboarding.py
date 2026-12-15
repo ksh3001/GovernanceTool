@@ -78,7 +78,7 @@ def _sample_picker() -> None:
         st.markdown("**Start from a sample** · fills in every field so you can see the flow, then change anything you like")
         c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
         pick = c1.selectbox("Sample application", forms, key="ob_sample_pick", label_visibility="collapsed",
-                            format_func=lambda f: f.name + (" (recommended for the demo)" if f.ready_for_demo else ""))
+                            format_func=lambda f: f.name + (" (demo: onboard it live)" if f.ready_for_demo else ""))
         c2.button("Fill the form", key="ob_fill", width="stretch", on_click=_prefill, args=(pick,))
 
 

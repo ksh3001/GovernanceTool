@@ -259,3 +259,34 @@ def test_loan_sample_is_kept_out_of_load_sample_apps_but_keyed_when_onboarded(tm
 def test_old_questionnaires_without_new_answers_still_load():
     q = Questionnaire.model_validate({"purpose": "An older saved questionnaire.", "role": "deployer"})
     assert not q.credit_or_insurance and not q.gpai_model and q.is_deployer and not q.is_provider
+
+
+def test_triage_sample_is_a_provider_scope_and_catches_the_monitoring_trap(tmp_path):
+    """The second live-onboarding demo: a provider, human-reviewed, with a document claim the config contradicts."""
+    findings, key, tier, model = run_sample(tmp_path, "triage_assistant")
+    assert tier.tier == "high" and tier.legal_basis == "Annex III point 5"
+    assert "Article 26" not in model.calls and "Article 27" not in model.calls  # deployer duties are not the vendor's
+    a = compute_agreement(findings, key, tier.tier)
+    assert (a.agreed, a.total, a.assessed_total) == (21, 21, 14) and a.tier_match
+    assert a.traps and all(t.detected for t in a.traps)
+    art72 = findings.by_control()["eu-art-72"]
+    assert art72.status == "not_met"
+    assert any(c.role == "contradicted_claim" and "every day" in c.excerpt for c in art72.citations)
+    assert any("enabled: false" in c.excerpt for c in art72.citations)
+    counts = {s: sum(f.status == s for f in findings.findings) for s in ("met", "partial", "not_met", "insufficient_evidence")}
+    assert counts == {"met": 5, "partial": 5, "not_met": 1, "insufficient_evidence": 3}
+
+
+def test_triage_sample_onboards_like_a_new_repo_and_gets_its_key(tmp_path):
+    store = Store(tmp_path)
+    names = {a.name for a in install_samples(store, SAMPLES, ["eu_ai_act"], "seed")}
+    assert "CareLine Triage Assistant" not in names  # onboarded live, never pre-loaded
+    q = Questionnaire.model_validate_json((SAMPLES / "triage_assistant" / "questionnaire.json").read_text())
+    record = onboard_application(store, name="CareLine Triage Assistant",
+                                 repo_path=str(SAMPLES / "triage_assistant" / "repo"),
+                                 docs_path=str(SAMPLES / "triage_assistant" / "docs"), questionnaire=q,
+                                 frameworks=["eu_ai_act"], user="asha", samples_dir=SAMPLES)
+    assert record.answer_key_path.endswith("triage_assistant/answer_key.yaml")
+    scope = new_scope(record.app_id, "eu_ai_act")
+    rules = scoped_rules(CONTROLS, control_applicability(CONTROLS, "high", q), scope)
+    assert summarise_scope(rules).in_scope == 14

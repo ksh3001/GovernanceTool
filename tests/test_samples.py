@@ -9,7 +9,7 @@ from core.store import Store
 
 SAMPLES = ROOT / "samples"
 CONTROLS = [c.id for c in load_controls(ROOT / "control_packs" / "eu_ai_act")]
-APPS = ["hr_cv_screener", "support_chatbot"]
+APPS = ["hr_cv_screener", "support_chatbot", "loan_assistant", "triage_assistant"]
 
 
 @pytest.mark.parametrize("app", APPS)
@@ -70,6 +70,8 @@ def test_sample_forms_list_loan_first():
     from core.config import ROOT
     from core.samples import sample_forms
     forms = sample_forms(ROOT / "samples")
-    assert [f.key for f in forms][0] == "loan_assistant"
-    assert forms[0].ready_for_demo and forms[0].questionnaire.credit_or_insurance
-    assert {f.key for f in forms} == {"loan_assistant", "hr_cv_screener", "support_chatbot"}
+    assert {f.key for f in forms[:2]} == {"loan_assistant", "triage_assistant"}  # the two live-onboarding demos come first
+    by = {f.key: f for f in forms}
+    assert by["loan_assistant"].ready_for_demo and by["loan_assistant"].questionnaire.credit_or_insurance
+    assert by["triage_assistant"].ready_for_demo and by["triage_assistant"].questionnaire.role == "provider"
+    assert {f.key for f in forms} == {"loan_assistant", "triage_assistant", "hr_cv_screener", "support_chatbot"}

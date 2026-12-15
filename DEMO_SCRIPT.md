@@ -113,3 +113,7 @@ agreement score appears in part 3.
 2. In **Report**, point at the DRAFT banner and the list of items still needing a person. When every finding and
    solution has a decision, **Approve report**. The report then shows the approver and date.
 3. Scroll to **Every rule at a glance** (satisfied or not, per rule) and the **Appendix** (all 113 articles).
+
+## A second demo app
+
+For a fresh scenario (a hospital triage assistant, provider only, with a different trap) use `docs/DEMO_NEW_REPO.md`.

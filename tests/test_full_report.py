@@ -18,7 +18,7 @@ from tests.test_scope import KeyModel
 PACK = ROOT / "control_packs" / "eu_ai_act"
 
 
-@pytest.mark.parametrize("sample", ["hr_cv_screener", "support_chatbot", "loan_assistant"])
+@pytest.mark.parametrize("sample", ["hr_cv_screener", "support_chatbot", "loan_assistant", "triage_assistant"])
 def test_report_covers_every_rule_and_every_article(sample, tmp_path):
     folder = ROOT / "samples" / sample
     q = Questionnaire.model_validate_json((folder / "questionnaire.json").read_text(encoding="utf-8"))

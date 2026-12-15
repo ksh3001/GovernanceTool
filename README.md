@@ -61,3 +61,4 @@ pytest
   fetched checkouts are git-ignored. Application records store the absolute path of a local repo folder, so
   sample apps loaded on one machine will point at that machine's paths.
 - A step-by-step onboarding walkthrough with sample answers is in `docs/ONBOARDING_GUIDE.md` and under **Help** in the app.
+- Two sample apps are meant to be onboarded live: the Loan Pre-Approval Assistant (`DEMO_SCRIPT.md`) and the CareLine Triage Assistant (`docs/DEMO_NEW_REPO.md`).
